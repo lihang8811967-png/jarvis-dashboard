@@ -1,0 +1,52 @@
+{
+  "unread_count": 2,
+  "total_count": 47,
+  "messages": [
+    {
+      "id": "email_001",
+      "from": "MetaQuotes",
+      "from_email": "noreply@metaquotes.net",
+      "subject": "Statement for March 2026",
+      "preview": "Your monthly trading statement is ready for review...",
+      "received": "2026-03-04T11:30:00+09:00",
+      "unread": true,
+      "priority": "high",
+      "attachments": 1
+    },
+    {
+      "id": "email_002",
+      "from": "FX Support",
+      "from_email": "support@fxbroker.com",
+      "subject": "Broker Altyapı",
+      "preview": "Important infrastructure update notification...",
+      "received": "2026-03-04T10:15:00+09:00",
+      "unread": true,
+      "priority": "medium",
+      "attachments": 0
+    },
+    {
+      "id": "email_003",
+      "from": "GBST Team",
+      "from_email": "team@gbst.co.jp",
+      "subject": "Weekly Progress Report",
+      "preview": "Summary of this week's achievements and blockers...",
+      "received": "2026-03-03T17:00:00+09:00",
+      "unread": false,
+      "priority": "medium",
+      "attachments": 2
+    },
+    {
+      "id": "email_004",
+      "from": "GGB Marketing",
+      "from_email": "marketing@ggb.com",
+      "subject": "Campaign Results Q1 2026",
+      "preview": "Detailed analysis of our Q1 marketing campaigns...",
+      "received": "2026-03-03T14:30:00+09:00",
+      "unread": false,
+      "priority": "low",
+      "attachments": 3
+    }
+  ],
+  "last_sync": "2026-03-04T13:30:00+09:00",
+  "sync_status": "ok"
+}

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: #0a1628;
+            color: #00d4ff;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Grid background pattern */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Scan line animation */
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(to bottom, 
+                transparent,
+                rgba(0, 212, 255, 0.8),
+                transparent);
+            animation: scan 4s linear infinite;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        /* Main container */
+        .dashboard {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            grid-template-rows: 1fr 1fr auto;
+            gap: 20px;
+        }
+
+        /* Panel styling */
+        .panel {
+            background: rgba(10, 22, 40, 0.7);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 0 20px rgba(0, 212, 255, 0.2),
+                inset 0 0 20px rgba(0, 212, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            border-color: rgba(0, 212, 255, 0.6);
+            box-shadow: 
+                0 0 30px rgba(0, 212, 255, 0.4),
+                inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        /* Panel glow effect */
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, 
+                transparent 30%,
+                rgba(0, 212, 255, 0.1) 50%,
+                transparent 70%);
+            border-radius: 10px;
+            opacity: 0;
+            animation: glow 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes glow {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        /* Panel titles */
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #00d4ff;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.8);
+        }
+
+        /* Center deposit panel */
+        .deposit-panel {
+            grid-column: 2;
+            grid-row: 1 / 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .deposit-circle {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid #00d4ff;
+            border-radius: 50%;
+            animation: pulse 2s ease-out infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+        }
+
+        .pulse-ring:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        .pulse-ring:nth-child(3) {
+            animation-delay: 1s;
+        }
+
+        .deposit-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            color: #00d4ff;
+            text-shadow: 
+                0 0 20px rgba(0, 212, 255, 1),
+                0 0 40px rgba(0, 212, 255, 0.5);
+            z-index: 10;
+            animation: flicker 3s ease-in-out infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.95; }
+        }
+
+        .deposit-label {
+            font-size: 14px;
+            margin-top: 10px;
+            color: rgba(0, 212, 255, 0.7);
+            z-index: 10;
+        }
+
+        .deposit-today {
+            font-size: 24px;
+            margin-top: 20px;
+            color: #00ff88;
+            z-index: 10;
+            animation: pulse-text 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-text {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        /* GGB Financial Panel */
+        .ggb-panel {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        .financial-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(0, 212, 255, 0.05);
+            border-left: 3px solid #00d4ff;
+        }
+
+        .financial-label {
+            color: rgba(0, 212, 255, 0.8);
+        }
+
+        .financial-value {
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .financial-value.positive {
+            color: #00ff88;
+        }
+
+        .financial-value.negative {
+            color: #ff4444;
+        }
+
+        /* Master List Panel */
+        .tasks-panel {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0;
+            padding: 10px;
+            background: rgba(0, 212, 255, 0.05);
+            border-radius: 5px;
+        }
+
+        .task-count {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00ff88;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Cron Status Panel */
+        .cron-panel {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .cron-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 8px 0;
+            padding: 8px;
+            background: rgba(0, 212, 255, 0.05);
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .cron-status {
+            font-size: 16px;
+        }
+
+        .cron-time {
+            color: rgba(0, 212, 255, 0.6);
+            font-size: 11px;
+        }
+
+        /* Email Panel */
+        .email-panel {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .email-count {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff4444;
+            text-align: center;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(255, 68, 68, 0.8);
+        }
+
+        .email-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(0, 212, 255, 0.05);
+            border-left: 3px solid #ff4444;
+            font-size: 11px;
+        }
+
+        .email-from {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+
+        .email-subject {
+            color: rgba(0, 212, 255, 0.7);
+            margin-top: 5px;
+        }
+
+        /* Bottom Bar */
+        .bottom-bar {
+            grid-column: 1 / 4;
+            grid-row: 3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+        }
+
+        .clock {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.8);
+        }
+
+        .date {
+            font-size: 18px;
+            color: rgba(0, 212, 255, 0.7);
+            margin-left: 20px;
+        }
+
+        .system-status {
+            display: flex;
+            gap: 20px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-light {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00ff88;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        .status-light.warning {
+            background: #ffaa00;
+        }
+
+        /* Mute button */
+        .mute-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0, 212, 255, 0.2);
+            border: 2px solid #00d4ff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 24px;
+        }
+
+        .mute-button:hover {
+            background: rgba(0, 212, 255, 0.4);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+        }
+
+        .mute-button:active {
+            transform: scale(0.95);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+            }
+            
+            .deposit-panel {
+                grid-column: 1;
+                grid-row: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    
+    <button class="mute-button" id="muteBtn" onclick="toggleMute()">🔊</button>
+
+    <div class="dashboard">
+        <!-- GGB Financial Panel -->
+        <div class="panel ggb-panel">
+            <div class="panel-title">GGB Financial</div>
+            <div id="ggbContent"></div>
+        </div>
+
+        <!-- Center Deposit Monitor -->
+        <div class="panel deposit-panel">
+            <div class="panel-title">Deposit Monitor</div>
+            <div class="deposit-circle">
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring"></div>
+                <div class="deposit-value" id="depositTotal">$0.00</div>
+                <div class="deposit-label">TOTAL DEPOSITS</div>
+            </div>
+            <div class="deposit-today" id="depositToday">Today: $0.00</div>
+        </div>
+
+        <!-- Master List Panel -->
+        <div class="panel tasks-panel">
+            <div class="panel-title">Master List</div>
+            <div id="tasksContent"></div>
+        </div>
+
+        <!-- Cron Status Panel -->
+        <div class="panel cron-panel">
+            <div class="panel-title">Cron Status</div>
+            <div id="cronContent"></div>
+        </div>
+
+        <!-- Email Panel -->
+        <div class="panel email-panel">
+            <div class="panel-title">Email</div>
+            <div class="email-count" id="emailCount">0</div>
+            <div id="emailContent"></div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="panel bottom-bar">
+            <div>
+                <span class="clock" id="clock">00:00:00</span>
+                <span class="date" id="date">YYYY-MM-DD</span>
+            </div>
+            <div class="system-status">
+                <div class="status-indicator">
+                    <div class="status-light"></div>
+                    <span>API</span>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-light"></div>
+                    <span>DB</span>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-light warning"></div>
+                    <span>SYNC</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock data embedded
+        const mockData = {
+            deposit: {
+                total: 14892.98,
+                today: 2268.36
+            },
+            ggb: {
+                month: "3月",
+                deposit: 49142,
+                withdrawal: 23603,
+                expense: 46046,
+                net: -20507
+            },
+            tasks: {
+                personal: 5,
+                gbst: 3,
+                ggb: 2,
+                gbih: 3
+            },
+            crons: [
+                {name: "新闻简报", time: "09:00", status: "error"},
+                {name: "邮箱检查", time: "09:45", status: "ok"},
+                {name: "深度学习", time: "10:00", status: "error"},
+                {name: "Master List", time: "10:00", status: "ok"},
+                {name: "Deposit监控", time: "11-23时", status: "ok"}
+            ],
+            emails: [
+                {from: "MetaQuotes", subject: "Statement for March 2026", unread: true},
+                {from: "FX Support", subject: "Broker Altyapı", unread: true}
+            ]
+        };
+
+        // Web Audio API setup
+        let audioContext = null;
+        let isMuted = false;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (isMuted || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            const now = audioContext.currentTime;
+            
+            switch(type) {
+                case 'startup':
+                    // Ascending sci-fi chime
+                    oscillator.frequency.setValueAtTime(200, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(800, now + 0.3);
+                    gainNode.gain.setValueAtTime(0.3, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.5);
+                    break;
+                    
+                case 'tick':
+                    // Soft tick
+                    oscillator.frequency.setValueAtTime(1000, now);
+                    gainNode.gain.setValueAtTime(0.1, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.05);
+                    break;
+                    
+                case 'alert':
+                    // Warning buzzer
+                    oscillator.frequency.setValueAtTime(400, now);
+                    oscillator.frequency.setValueAtTime(300, now + 0.1);
+                    oscillator.frequency.setValueAtTime(400, now + 0.2);
+                    gainNode.gain.setValueAtTime(0.2, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.3);
+                    break;
+                    
+                case 'ping':
+                    // Gentle notification ping
+                    oscillator.frequency.setValueAtTime(800, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(400, now + 0.2);
+                    gainNode.gain.setValueAtTime(0.2, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.2);
+                    break;
+                    
+                case 'click':
+                    // UI click
+                    oscillator.frequency.setValueAtTime(600, now);
+                    gainNode.gain.setValueAtTime(0.15, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.05);
+                    break;
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('muteBtn');
+            btn.textContent = isMuted ? '🔇' : '🔊';
+            playSound('click');
+        }
+
+        // Update display functions
+        function updateDeposit() {
+            document.getElementById('depositTotal').textContent = 
+                `$${mockData.deposit.total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('depositToday').textContent = 
+                `Today: +$${mockData.deposit.today.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        }
+
+        function updateGGB() {
+            const result = mockData.ggb.deposit - mockData.ggb.withdrawal - mockData.ggb.expense;
+            const resultClass = result >= 0 ? 'positive' : 'negative';
+            
+            document.getElementById('ggbContent').innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px; font-size: 16px; color: #00d4ff;">
+                    ${mockData.ggb.month}
+                </div>
+                <div class="financial-row">
+                    <span class="financial-label">月入金</span>
+                    <span class="financial-value positive">¥${mockData.ggb.deposit.toLocaleString()}</span>
+                </div>
+                <div class="financial-row">
+                    <span class="financial-label">出金</span>
+                    <span class="financial-value negative">¥${mockData.ggb.withdrawal.toLocaleString()}</span>
+                </div>
+                <div class="financial-row">
+                    <span class="financial-label">支出</span>
+                    <span class="financial-value negative">¥${mockData.ggb.expense.toLocaleString()}</span>
+                </div>
+                <div class="financial-row" style="border-top: 2px solid #00d4ff; margin-top: 10px; padding-top: 10px;">
+                    <span class="financial-label">結果</span>
+                    <span class="financial-value ${resultClass}">¥${result.toLocaleString()}</span>
+                </div>
+            `;
+        }
+
+        function updateTasks() {
+            const total = mockData.tasks.personal + mockData.tasks.gbst + mockData.tasks.ggb + mockData.tasks.gbih;
+            document.getElementById('tasksContent').innerHTML = `
+                <div class="task-item">
+                    <span>Personal</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="task-count">${mockData.tasks.personal}</span>
+                        <div class="status-dot"></div>
+                    </div>
+                </div>
+                <div class="task-item">
+                    <span>GBST</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="task-count">${mockData.tasks.gbst}</span>
+                        <div class="status-dot"></div>
+                    </div>
+                </div>
+                <div class="task-item">
+                    <span>GGB</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="task-count">${mockData.tasks.ggb}</span>
+                        <div class="status-dot"></div>
+                    </div>
+                </div>
+                <div class="task-item">
+                    <span>GBIH</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="task-count">${mockData.tasks.gbih}</span>
+                        <div class="status-dot"></div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 15px; padding-top: 15px; border-top: 2px solid rgba(0, 212, 255, 0.3);">
+                    <div style="font-size: 12px; color: rgba(0, 212, 255, 0.7);">TOTAL TASKS</div>
+                    <div style="font-size: 32px; font-weight: bold; color: #00d4ff; margin-top: 5px;">${total}</div>
+                </div>
+            `;
+        }
+
+        function updateCrons() {
+            const html = mockData.crons.map(cron => `
+                <div class="cron-item">
+                    <div>
+                        <div>${cron.name}</div>
+                        <div class="cron-time">${cron.time}</div>
+                    </div>
+                    <span class="cron-status">${cron.status === 'ok' ? '✅' : '❌'}</span>
+                </div>
+            `).join('');
+            document.getElementById('cronContent').innerHTML = html;
+        }
+
+        function updateEmails() {
+            const unreadCount = mockData.emails.filter(e => e.unread).length;
+            document.getElementById('emailCount').textContent = unreadCount;
+            
+            const html = mockData.emails.map(email => `
+                <div class="email-item">
+                    <div class="email-from">${email.from}</div>
+                    <div class="email-subject">${email.subject}</div>
+                </div>
+            `).join('');
+            document.getElementById('emailContent').innerHTML = html;
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', {
+                timeZone: 'Asia/Tokyo',
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            const dateStr = now.toLocaleDateString('en-US', {
+                timeZone: 'Asia/Tokyo',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            });
+            
+            document.getElementById('clock').textContent = timeStr;
+            document.getElementById('date').textContent = dateStr + ' JST';
+        }
+
+        function refreshData() {
+            updateDeposit();
+            updateGGB();
+            updateTasks();
+            updateCrons();
+            updateEmails();
+            playSound('tick');
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            initAudio();
+            playSound('startup');
+            refreshData();
+            updateClock();
+            
+            // Update clock every second
+            setInterval(updateClock, 1000);
+            
+            // Refresh data every 60 seconds
+            setInterval(refreshData, 60000);
+        });
+
+        // Add click sound to panels
+        document.querySelectorAll('.panel').forEach(panel => {
+            panel.addEventListener('click', () => playSound('click'));
+        });
+    </script>
+</body>
+</html>
